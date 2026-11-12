@@ -1,0 +1,8 @@
+
+---
+- name: Configurar infraestructura base
+  hosts: all
+  become: true
+
+  roles:
+    - common

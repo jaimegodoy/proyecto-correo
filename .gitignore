@@ -1,0 +1,29 @@
+
+# Vagrant
+.vagrant/
+*.box
+
+# VirtualBox
+*.vdi
+*.vmdk
+*.vbox
+*.vbox-prev
+
+# Claves privadas y secretos
+private_key
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+secrets.yml
+
+# Python
+__pycache__/
+*.pyc
+
+# Archivos temporales
+*.log
+*.retry
+*.swp
+.DS_Store
