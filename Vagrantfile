@@ -13,6 +13,7 @@ NODES = {
 Vagrant.configure("2") do |config|
 
   config.vm.box = BOX_IMAGE
+  config.vm.boot_timeout = 1200
 
   # Crear las cinco maquinas virtuales
   NODES.each do |name, ip|
