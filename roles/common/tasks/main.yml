@@ -37,3 +37,13 @@
     groups: docker
     append: yes
 
+- name: Configurar resolucion de nombres de los nodos
+  ansible.builtin.blockinfile:
+    path: /etc/hosts
+    marker: "# {mark} PROYECTO CORREO"
+    block: |
+      192.168.57.21 mx1
+      192.168.57.22 mx2
+      192.168.57.23 mail1
+      192.168.57.24 mail2
+      192.168.57.25 monitor
