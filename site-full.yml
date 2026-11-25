@@ -1,0 +1,32 @@
+
+---
+- name: Preparar infraestructura base
+  hosts: all
+  become: true
+  roles:
+    - common
+
+- name: Configurar servidores SMTP
+  hosts: mx
+  become: true
+  roles:
+    - postfix
+    - antispam
+
+- name: Configurar servidores de buzones
+  hosts: mail
+  become: true
+  roles:
+    - dovecot
+
+- name: Configurar alta disponibilidad
+  hosts: mx:mail
+  become: true
+  roles:
+    - alta_disponibilidad
+
+- name: Configurar monitorizacion
+  hosts: monitoring
+  become: true
+  roles:
+    - monitorizacion

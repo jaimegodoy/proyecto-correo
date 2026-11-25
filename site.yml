@@ -1,8 +1,9 @@
 
 ---
-- name: Configurar infraestructura base
+- name: Preparar infraestructura base
   hosts: all
   become: true
+  gather_facts: true
 
   roles:
     - common

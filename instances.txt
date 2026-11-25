@@ -1,15 +1,24 @@
 
 [mx]
-mx1 ansible_host=192.168.57.21 ansible_ssh_private_key_file=.vagrant/machines/mx1/virtualbox/private_key
-mx2 ansible_host=192.168.57.22 ansible_ssh_private_key_file=.vagrant/machines/mx2/virtualbox/private_key
+mx1 ansible_host=192.168.57.21
+mx2 ansible_host=192.168.57.22
 
 [mail]
-mail1 ansible_host=192.168.57.23 ansible_ssh_private_key_file=.vagrant/machines/mail1/virtualbox/private_key
-mail2 ansible_host=192.168.57.24 ansible_ssh_private_key_file=.vagrant/machines/mail2/virtualbox/private_key
+mail1 ansible_host=192.168.57.23
+mail2 ansible_host=192.168.57.24
 
 [monitoring]
-monitor ansible_host=192.168.57.25 ansible_ssh_private_key_file=.vagrant/machines/monitor/virtualbox/private_key
+monitor ansible_host=192.168.57.25
 
 [all:vars]
 ansible_user=vagrant
 ansible_python_interpreter=/usr/bin/python3
+
+[mx:vars]
+ansible_become=true
+
+[mail:vars]
+ansible_become=true
+
+[monitoring:vars]
+ansible_become=true

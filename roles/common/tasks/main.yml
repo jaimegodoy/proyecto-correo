@@ -2,7 +2,7 @@
 ---
 - name: Actualizar lista de paquetes
   ansible.builtin.apt:
-    update_cache: yes
+    update_cache: true
     cache_valid_time: 3600
 
 - name: Instalar paquetes basicos
@@ -16,28 +16,30 @@
       - python3-pip
       - unzip
       - net-tools
+      - openssh-server
+      - ufw
     state: present
 
 - name: Instalar Docker y Docker Compose
   ansible.builtin.apt:
     name:
       - docker.io
-      - docker-compose
+      - docker-compose-v2
     state: present
 
 - name: Arrancar y habilitar Docker
   ansible.builtin.service:
     name: docker
     state: started
-    enabled: yes
+    enabled: true
 
 - name: Anadir usuario vagrant al grupo docker
   ansible.builtin.user:
     name: vagrant
     groups: docker
-    append: yes
+    append: true
 
-- name: Configurar resolucion de nombres de los nodos
+- name: Configurar nombres internos de los nodos
   ansible.builtin.blockinfile:
     path: /etc/hosts
     marker: "# {mark} PROYECTO CORREO"
