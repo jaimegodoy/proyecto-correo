@@ -1,0 +1,15 @@
+---
+common_timezone: Europe/Madrid
+common_packages:
+  - vim
+  - curl
+  - git
+  - dnsutils        # dig
+  - swaks           # pruebas de correo
+  - openssl
+  - netcat-openbsd  # nc
+  - iproute2        # ss
+  - tcpdump
+  - htop
+  - chrony          # sincronizacion de hora
+  - ca-certificates
