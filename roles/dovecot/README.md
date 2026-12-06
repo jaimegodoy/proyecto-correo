@@ -24,7 +24,7 @@ LMTP (24) no pide contraseña. El cortafuegos solo debe permitirlo desde mx1 (.3
 ```bash
 ansible-playbook -e @vars/entorno_proxmox.yml playbooks/persona3.yml
 ./scripts/pruebas_correo.sh                          # desde monitor, contra mail1
-MAIL=192.168.211.6 ./scripts/pruebas_correo.sh       # contra mail2
+SERVIDOR=192.168.211.6 ./scripts/pruebas_correo.sh       # contra mail2
 ```
 
 Usuarios de prueba: `usuario@cimsi.lab`, `ana@cimsi.lab` y `luis@cimsi.lab`, todos con contraseña `Prueba123`.
