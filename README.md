@@ -1,186 +1,62 @@
+# Proyecto CIMSI - Servicio de correo en alta disponibilidad
 
-# Proyecto de Correo - CIMSI
+Servicio de correo (Postfix, Dovecot, antispam, DKIM, alta disponibilidad y
+monitorizacion) desplegado con Ansible en 5 maquinas virtuales de Concordia (Proxmox).
 
-## 1. Descripción
+## Maquinas (red 192.168.211.0/24, puerta de enlace .1)
 
-Proyecto grupal de la asignatura Configuración,
-Implementación y Mantenimiento de Sistemas Informáticos
-(CIMSI).
+| Proxmox     | Nombre  | IP             | Funcion                              |
+|-------------|---------|----------------|--------------------------------------|
+| 616 nodo1   | mx1     | 192.168.211.3  | MX: Postfix, Rspamd, OpenDKIM, HAProxy |
+| 617 nodo2   | mx2     | 192.168.211.4  | MX: Postfix, Rspamd, OpenDKIM, HAProxy |
+| 618 nodo3   | mail1   | 192.168.211.5  | Buzones: Dovecot (IMAP, POP3, LMTP)  |
+| 619 nodo4   | mail2   | 192.168.211.6  | Buzones: Dovecot con replica         |
+| 620 nodo5   | monitor | 192.168.211.7  | Nodo de control Ansible, monitorizacion y DNS |
 
-El objetivo es desplegar una infraestructura de correo
-electrónico automatizada mediante Vagrant, Ansible y Docker,
-incluyendo servicios SMTP, IMAP, antispam, alta
-disponibilidad y monitorización.
+Dominio de correo: **cimsi.lab** (variable `mail_domain`).
 
-## 2. Arquitectura
+## Estructura
 
-La infraestructura local está formada por cinco máquinas
-virtuales Ubuntu 24.04.
+- `instances.txt`: lista maestra de maquinas (nombre ip rol). Si cambia una IP, se edita aqui y se ejecuta `./deploy.sh inv`.
+- `inventory/hosts.ini`: inventario generado desde instances.txt (no editar a mano).
+- `inventory/group_vars/`: variables comunes (`all.yml`) y por grupo (`mx.yml`, `mail.yml`, `monitor.yml`).
+- `vars/entorno_proxmox.yml` y `vars/entorno_vagrant.yml`: usuario de conexion de cada entorno.
+- `playbooks/personaN.yml`: playbook de cada persona. `site.yml` solo los importa.
+- `roles/`: un rol por componente. `roles/common` es la base de las 5 maquinas.
 
-| Máquina | IP | Función |
-|---|---|---|
-| mx1 | 192.168.57.21 | Servidor MX principal |
-| mx2 | 192.168.57.22 | Servidor MX secundario |
-| mail1 | 192.168.57.23 | Servidor de buzones |
-| mail2 | 192.168.57.24 | Segundo servidor de buzones |
-| monitor | 192.168.57.25 | Monitorización |
+## Como se trabaja (en nodo5)
 
-Las máquinas se conectan mediante una red privada
-de VirtualBox.
+1. Entrar en nodo5 (consola de Proxmox) y trabajar en la carpeta propia `~/pN-repo`.
+2. Rama propia: `feature/personaN-tema`. Nunca push directo a `main`.
+3. Probar solo lo propio: `ansible-playbook -e @vars/entorno_proxmox.yml playbooks/personaN.yml`
+4. Antes de abrir una pull request: `./deploy.sh syntax` sin errores y segunda ejecucion con `changed=0`.
+5. No subir claves privadas ni contrasenas (`files/ca/` esta en .gitignore).
 
-La asignación definitiva de servicios se confirmará
-durante la integración del equipo.
+## deploy.sh
 
-## 3. Herramientas utilizadas
+    ./deploy.sh deps            # instala colecciones de Ansible
+    ./deploy.sh inv             # regenera el inventario
+    ./deploy.sh ping            # comprueba conexion con las 5 maquinas
+    ./deploy.sh syntax          # valida todos los playbooks
+    ./deploy.sh check           # simula sin cambiar nada
+    ./deploy.sh run             # despliega (proxmox por defecto)
+    ./deploy.sh run vagrant     # despliega en el entorno local
+    ./deploy.sh run proxmox --limit mx1   # solo en una maquina
 
-- Vagrant: creación automatizada de máquinas virtuales.
-- VirtualBox: proveedor local de virtualización.
-- Ansible: automatización de configuración.
-- Docker: ejecución de contenedores.
-- Git y GitHub: control de versiones y colaboración.
-- Proxmox VE: plataforma prevista para infraestructura.
-- Ubuntu Server: sistema operativo de los servidores.
+## Rol common (Persona 1)
 
-## 4. Estructura del repositorio
+Paquetes de diagnostico (dig, swaks, tcpdump...), nombre de host y FQDN
+(`mx1.cimsi.lab`...), nombres de las 5 maquinas en /etc/hosts, zona horaria
+Europe/Madrid y hora sincronizada con chrony. Configura cloud-init para que no
+deshaga el nombre ni /etc/hosts al reiniciar. Idempotente: la segunda
+ejecucion da changed=0.
 
-proyecto-correo/
-    Vagrantfile
-    instances.txt
-    ansible.cfg
-    deploy.sh
-    site.yml
-    site-full.yml
-    README.md
-    roles/
-        common/
-        postfix/
-        dovecot/
-        antispam/
-        alta_disponibilidad/
-        monitorizacion/
-    docs/
-    scripts/
+## Requisitos de las maquinas reales
 
-## 5. Preparación
+Ubuntu, usuario `ubuntu` con sudo, clave publica SSH de nodo5 instalada y la IP
+indicada en instances.txt. El acceso SSH es solo por clave (sin contrasena).
 
-Requisitos del laboratorio local:
+## Entorno local (opcional)
 
-- Linux con Vagrant instalado.
-- VirtualBox operativo.
-- Ansible instalado en el equipo de control.
-- Virtualización disponible.
-- Espacio suficiente para las cinco máquinas.
-
-Clonar el repositorio:
-
-    git clone https://github.com/jaimegodoy/proyecto-correo.git
-
-Entrar en el proyecto:
-
-    cd proyecto-correo
-
-## 6. Despliegue de infraestructura
-
-Dar permisos de ejecución:
-
-    chmod +x deploy.sh
-
-Desplegar infraestructura base completa:
-
-    ./deploy.sh
-
-Desplegar una máquina:
-
-    ./deploy.sh mx1
-
-Verificar el estado:
-
-    vagrant status
-
-La infraestructura base ejecuta el rol common.
-
-Cuando estén implementados todos los roles:
-
-    ./deploy.sh all full
-
-## 7. Roles de Ansible
-
-### common
-
-Configuración base del sistema:
-- Instalación de paquetes básicos.
-- Instalación de Docker y Compose.
-- Activación del servicio Docker.
-- Configuración del usuario vagrant.
-- Resolución interna de nombres.
-
-### postfix
-
-Configuración del servicio SMTP.
-
-### dovecot
-
-Configuración del servicio IMAP y buzones.
-
-### antispam
-
-Protección frente a correo no deseado.
-
-### alta_disponibilidad
-
-Mecanismos de redundancia y recuperación.
-
-### monitorizacion
-
-Supervisión y comprobación de servicios.
-
-Los roles de los demás integrantes deben completarse
-y verificarse antes del despliegue integral.
-
-## 8. Trabajo colaborativo
-
-Cada integrante debe:
-
-1. Implementar el rol asignado.
-2. Incluir todas las tareas y plantillas necesarias.
-3. Probar su funcionamiento.
-4. Documentar requisitos y dependencias.
-5. Subir sus cambios mediante una rama y pull request.
-
-La integración se realizará desde el playbook principal.
-
-## 9. Validación
-
-Validar Vagrant:
-
-    vagrant validate
-
-Comprobar estado de máquinas:
-
-    vagrant status
-
-Validar sintaxis de Ansible:
-
-    ansible-playbook -i instances.txt --syntax-check site.yml
-
-Las pruebas de conectividad y ejecución deben realizarse
-sobre máquinas operativas.
-
-## 10. Estado del proyecto
-
-- Infraestructura local: definida, pendiente de verificación.
-- Rol common: implementado, pendiente de validación final.
-- Resto de roles: pendientes de integración.
-- Despliegue completo: pendiente.
-- DNS público y dominio: pendiente de confirmación.
-- Pruebas conjuntas: pendientes.
-
-## 11. Limitaciones
-
-El despliegue inicial utiliza una red privada de laboratorio.
-La configuración de producción necesita validar el acceso
-externo, la seguridad, el DNS público y la alta disponibilidad.
-
-## 12. Asignatura
-
-CIMSI - Proyecto grupal de infraestructura de correo.
+`vagrant up` levanta las 5 maquinas con las IP de instances.txt.
+Con VirtualBox puede hacer falta `/etc/vbox/networks.conf` con `* 192.168.211.0/24`.
