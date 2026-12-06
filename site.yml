@@ -1,9 +1,7 @@
-
 ---
-- name: Preparar infraestructura base
-  hosts: all
-  become: true
-  gather_facts: true
-
-  roles:
-    - common
+- import_playbook: playbooks/persona1.yml  # common
+- import_playbook: playbooks/persona2.yml  # tls, dns, postfix
+- import_playbook: playbooks/persona3.yml  # dovecot
+- import_playbook: playbooks/persona4.yml  # replicacion y haproxy
+- import_playbook: playbooks/persona6.yml  # rspamd y opendkim
+- import_playbook: playbooks/persona5.yml  # monitorizacion
