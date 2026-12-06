@@ -1,49 +1,48 @@
-
 ---
-- name: Actualizar lista de paquetes
+- name: Actualizar cache de apt
   ansible.builtin.apt:
-    update_cache: yes
+    update_cache: true
     cache_valid_time: 3600
+  changed_when: false
 
 - name: Instalar paquetes basicos
   ansible.builtin.apt:
-    name:
-      - curl
-      - git
-      - ca-certificates
-      - gnupg
-      - python3
-      - python3-pip
-      - unzip
-      - net-tools
+    name: "{{ common_packages }}"
     state: present
 
-- name: Instalar Docker y Docker Compose
-  ansible.builtin.apt:
-    name:
-      - docker.io
-      - docker-compose
-    state: present
+- name: Evitar que cloud-init cambie el nombre y /etc/hosts al reiniciar
+  ansible.builtin.copy:
+    dest: /etc/cloud/cloud.cfg.d/99-cimsi.cfg
+    content: |
+      preserve_hostname: true
+      manage_etc_hosts: false
+    mode: "0644"
 
-- name: Arrancar y habilitar Docker
-  ansible.builtin.service:
-    name: docker
-    state: started
-    enabled: yes
+- name: Nombre de host
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
 
-- name: Anadir usuario vagrant al grupo docker
-  ansible.builtin.user:
-    name: vagrant
-    groups: docker
-    append: yes
+- name: FQDN propio en /etc/hosts (Postfix y Dovecot lo necesitan)
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '^127\.0\.1\.1'
+    line: "127.0.1.1 {{ inventory_hostname }}.{{ mail_domain }} {{ inventory_hostname }}"
 
-- name: Configurar resolucion de nombres de los nodos
+- name: Nombres de las 5 maquinas del proyecto en /etc/hosts
   ansible.builtin.blockinfile:
     path: /etc/hosts
-    marker: "# {mark} PROYECTO CORREO"
+    marker: "# {mark} PROYECTO CORREO CIMSI"
     block: |
-      192.168.57.21 mx1
-      192.168.57.22 mx2
-      192.168.57.23 mail1
-      192.168.57.24 mail2
-      192.168.57.25 monitor
+      {% for h in groups['all'] | sort %}
+      {{ hostvars[h].ansible_host }} {{ h }}.{{ mail_domain }} {{ h }}
+      {% endfor %}
+
+- name: Zona horaria
+  community.general.timezone:
+    name: "{{ common_timezone }}"
+
+- name: Sincronizacion de hora con chrony
+  ansible.builtin.service:
+    name: chrony
+    state: started
+    enabled: true

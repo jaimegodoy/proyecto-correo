@@ -1,0 +1,6 @@
+---
+- name: Configuracion base en todas las VMs
+  hosts: all
+  become: true
+  roles:
+    - common

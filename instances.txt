@@ -1,15 +1,6 @@
-
-[mx]
-mx1 ansible_host=192.168.57.21 ansible_ssh_private_key_file=.vagrant/machines/mx1/virtualbox/private_key
-mx2 ansible_host=192.168.57.22 ansible_ssh_private_key_file=.vagrant/machines/mx2/virtualbox/private_key
-
-[mail]
-mail1 ansible_host=192.168.57.23 ansible_ssh_private_key_file=.vagrant/machines/mail1/virtualbox/private_key
-mail2 ansible_host=192.168.57.24 ansible_ssh_private_key_file=.vagrant/machines/mail2/virtualbox/private_key
-
-[monitoring]
-monitor ansible_host=192.168.57.25 ansible_ssh_private_key_file=.vagrant/machines/monitor/virtualbox/private_key
-
-[all:vars]
-ansible_user=vagrant
-ansible_python_interpreter=/usr/bin/python3
+# instances.txt (nombre ip rol) - maquinas reales en Concordia
+mx1     192.168.211.3  mx
+mx2     192.168.211.4  mx
+mail1   192.168.211.5  mail
+mail2   192.168.211.6  mail
+monitor 192.168.211.7  monitor

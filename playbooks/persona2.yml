@@ -1,0 +1,5 @@
+---
+- name: Persona 2 (pendiente)
+  hosts: localhost
+  gather_facts: false
+  tasks: []

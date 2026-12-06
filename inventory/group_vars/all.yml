@@ -1,0 +1,8 @@
+---
+# Variables comunes a todas las maquinas (las usan todos los roles)
+mail_domain: cimsi.lab
+lan_cidr: 192.168.211.0/24
+tls_dir: /etc/ssl/mail
+tls_ca_dir: "{{ inventory_dir }}/../files/ca"
+dkim_selector: mail
+dkim_public_key: "PENDIENTE"   # la rellena Persona 6 al generar la clave DKIM

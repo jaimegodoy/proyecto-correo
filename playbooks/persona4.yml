@@ -1,0 +1,5 @@
+---
+- name: Persona 4 (pendiente)
+  hosts: localhost
+  gather_facts: false
+  tasks: []
