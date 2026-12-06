@@ -1,24 +1,6 @@
-
-[mx]
-mx1 ansible_host=192.168.57.21
-mx2 ansible_host=192.168.57.22
-
-[mail]
-mail1 ansible_host=192.168.57.23
-mail2 ansible_host=192.168.57.24
-
-[monitoring]
-monitor ansible_host=192.168.57.25
-
-[all:vars]
-ansible_user=vagrant
-ansible_python_interpreter=/usr/bin/python3
-
-[mx:vars]
-ansible_become=true
-
-[mail:vars]
-ansible_become=true
-
-[monitoring:vars]
-ansible_become=true
+# instances.txt (nombre ip rol) - maquinas reales en Concordia
+mx1     192.168.211.3  mx
+mx2     192.168.211.4  mx
+mail1   192.168.211.5  mail
+mail2   192.168.211.6  mail
+monitor 192.168.211.7  monitor
