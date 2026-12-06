@@ -1,2 +1,15 @@
 ---
 # Variables de mail1 y mail2. Persona 3 anadira mail_users; Persona 4 la clave de replicacion.
+
+# ---- Persona 3: usuarios del correo ----
+# Todos con contrasena Prueba123 (solo laboratorio; en produccion irian en ansible-vault).
+# Hash equivalente a: doveadm pw -s SHA512-CRYPT -p Prueba123
+mail_users:
+  - name: usuario
+    hash: '{SHA512-CRYPT}$6$v4bq1r4o9gXcpx2E$UiRJXIZdjyX7edMMhuVFCB26Ux.xEHkOxQdwLx05OCYVUXCimWyioP7MHRdLz74pnIsKnuC4E7r1JDTXzIpbk/'
+  - name: ana
+    hash: '{SHA512-CRYPT}$6$fRz8Ym7Iz5NpL/Ht$VASkjuVccbFSJyx6bWiV3x34k94/9AK2OIIEtxP7/w3IE5JYwDS1G7TDIMBJCX7iqKjXXefAuH3BMQvRcIJQm/'
+  - name: luis
+    hash: '{SHA512-CRYPT}$6$HvW3HZXUN3jz6s7W$z3ZtyB5OXnFgJa6qNJLtAE.YnJnid.zwKG5cPuVky6A2KxcpqB7OnLb3Ib5O9nddlqHYFPmf8ja4ZP/6ZbPXN1'
+
+# ---- Persona 4: replicacion (anadir debajo) ----

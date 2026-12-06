@@ -1,0 +1,25 @@
+---
+# Rol dovecot (persona 3). Valores según el "contrato común" de la guía.
+dovecot_vmail_uid: 5000
+dovecot_vmail_gid: 5000
+dovecot_mail_root: /var/mail/vhosts
+dovecot_lmtp_port: 24
+
+# Dirección donde escucha LMTP. La guía pone ansible_host, pero en Vagrant
+# ansible_host suele ser 127.0.0.1 (y entonces los MX no llegan). Con "*"
+# escucha en todas las interfaces y el cortafuegos limita el acceso a mx1/mx2.
+# Si el grupo prefiere una IP concreta: dovecot_lmtp_address: "{{ ansible_host }}"
+dovecot_lmtp_address: "*"
+
+# Certificados de la persona 2 (contrato: tls_dir/<host>.crt|.key y ca.crt).
+dovecot_ssl_cert: "{{ tls_dir | default('/etc/ssl/mail') }}/{{ inventory_hostname }}.crt"
+dovecot_ssl_key: "{{ tls_dir | default('/etc/ssl/mail') }}/{{ inventory_hostname }}.key"
+dovecot_ssl_ca: "{{ tls_dir | default('/etc/ssl/mail') }}/ca.crt"
+# Si aún no existen, se usa automáticamente el autofirmado que genera Ubuntu:
+dovecot_ssl_fallback_cert: /etc/dovecot/private/dovecot.pem
+dovecot_ssl_fallback_key: /etc/dovecot/private/dovecot.key
+
+# Regla Sieve global: spam a Junk (cabecera de Rspamd, persona 6)
+dovecot_spam_to_junk: true
+
+# Los usuarios van en group_vars/mail.yml (variable mail_users), no aquí.

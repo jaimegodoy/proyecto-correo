@@ -1,0 +1,5 @@
+# {{ ansible_managed }}
+# usuario@dominio:hash   (hash generado con: doveadm pw -s SHA512-CRYPT -p ...)
+{% for u in mail_users %}
+{{ u.name }}@{{ mail_domain }}:{{ u.hash }}
+{% endfor %}
