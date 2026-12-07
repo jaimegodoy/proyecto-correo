@@ -1,0 +1,46 @@
+# Identidad y dominio
+myhostname = {{ inventory_hostname }}.{{ mail_domain }}
+mydomain = {{ mail_domain }}
+myorigin = $mydomain
+inet_interfaces = all
+inet_protocols = ipv4
+
+# Red de confianza
+mynetworks = 127.0.0.0/8 {{ lan_cidr }}
+
+# Configuracion diferenciada segun rol del nodo (MX vs Buzones)
+{% if inventory_hostname in groups['mx'] %}
+mydestination = $myhostname, localhost.$mydomain, localhost
+relay_domains = {{ mail_domain }}
+transport_maps = hash:/etc/postfix/transport
+{% else %}
+mydestination = $myhostname, localhost.$mydomain, localhost, {{ mail_domain }}
+home_mailbox = Maildir/
+{% endif %}
+
+# TLS (certificados desplegados por el rol tls)
+smtpd_tls_cert_file = {{ tls_dir }}/{{ inventory_hostname }}.crt
+smtpd_tls_key_file = {{ tls_dir }}/{{ inventory_hostname }}.key
+smtpd_tls_CAfile = {{ tls_dir }}/ca.crt
+smtpd_tls_security_level = may
+smtpd_tls_loglevel = 1
+smtpd_tls_protocols = !SSLv2, !SSLv3, !TLSv1, !TLSv1.1
+
+smtp_tls_CAfile = {{ tls_dir }}/ca.crt
+smtp_tls_security_level = may
+smtp_tls_loglevel = 1
+smtp_tls_protocols = !SSLv2, !SSLv3, !TLSv1, !TLSv1.1
+
+# Restricciones basicas anti-open-relay
+smtpd_helo_required = yes
+smtpd_recipient_restrictions =
+    permit_mynetworks,
+    permit_sasl_authenticated,
+    reject_unauth_destination
+
+{% if inventory_hostname in groups['mx'] and postfix_milters | length > 0 %}
+# Integracion con Rspamd / OpenDKIM (Persona 6)
+smtpd_milters = {{ postfix_milters | join(', ') }}
+non_smtpd_milters = {{ (postfix_non_smtpd_milters if postfix_non_smtpd_milters | length > 0 else postfix_milters) | join(', ') }}
+milter_default_action = accept
+{% endif %}

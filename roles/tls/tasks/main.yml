@@ -1,0 +1,107 @@
+---
+- name: Directorio de la CA en el nodo de control
+  ansible.builtin.file:
+    path: "{{ tls_ca_dir }}"
+    state: directory
+    mode: "0755"
+  delegate_to: localhost
+  run_once: true
+  become: false
+
+- name: Clave privada de la CA
+  community.crypto.openssl_privatekey:
+    path: "{{ tls_ca_dir }}/ca.key"
+    size: 4096
+  delegate_to: localhost
+  run_once: true
+  become: false
+
+- name: CSR de la CA
+  community.crypto.openssl_csr:
+    path: "{{ tls_ca_dir }}/ca.csr"
+    privatekey_path: "{{ tls_ca_dir }}/ca.key"
+    common_name: "CA Correo {{ mail_domain }}"
+    basic_constraints:
+      - "CA:TRUE"
+    basic_constraints_critical: true
+    key_usage:
+      - keyCertSign
+      - cRLSign
+    key_usage_critical: true
+  delegate_to: localhost
+  run_once: true
+  become: false
+
+- name: Certificado de la CA (autofirmado)
+  community.crypto.x509_certificate:
+    path: "{{ tls_ca_dir }}/ca.crt"
+    csr_path: "{{ tls_ca_dir }}/ca.csr"
+    privatekey_path: "{{ tls_ca_dir }}/ca.key"
+    provider: selfsigned
+  delegate_to: localhost
+  run_once: true
+  become: false
+
+- name: Claves privadas de cada nodo
+  community.crypto.openssl_privatekey:
+    path: "{{ tls_ca_dir }}/{{ item }}.key"
+    size: 2048
+  loop: "{{ ansible_play_hosts_all }}"
+  delegate_to: localhost
+  run_once: true
+  become: false
+
+- name: CSR de cada nodo (con el nombre completo dentro)
+  community.crypto.openssl_csr:
+    path: "{{ tls_ca_dir }}/{{ item }}.csr"
+    privatekey_path: "{{ tls_ca_dir }}/{{ item }}.key"
+    common_name: "{{ item }}.{{ mail_domain }}"
+    subject_alt_name: "{{ ['DNS:' ~ item ~ '.' ~ mail_domain] + (['DNS:imap.' ~ mail_domain] if item in groups['mail'] else []) }}"
+  loop: "{{ ansible_play_hosts_all }}"
+  delegate_to: localhost
+  run_once: true
+  become: false
+
+- name: Firmar cada CSR con la CA
+  community.crypto.x509_certificate:
+    path: "{{ tls_ca_dir }}/{{ item }}.crt"
+    csr_path: "{{ tls_ca_dir }}/{{ item }}.csr"
+    provider: ownca
+    ownca_path: "{{ tls_ca_dir }}/ca.crt"
+    ownca_privatekey_path: "{{ tls_ca_dir }}/ca.key"
+  loop: "{{ ansible_play_hosts_all }}"
+  delegate_to: localhost
+  run_once: true
+  become: false
+
+- name: Directorio de certificados en cada VM
+  ansible.builtin.file:
+    path: "{{ tls_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Copiar certificado del nodo
+  ansible.builtin.copy:
+    src: "{{ tls_ca_dir }}/{{ inventory_hostname }}.crt"
+    dest: "{{ tls_dir }}/{{ inventory_hostname }}.crt"
+    mode: "0644"
+
+- name: Copiar clave privada del nodo
+  ansible.builtin.copy:
+    src: "{{ tls_ca_dir }}/{{ inventory_hostname }}.key"
+    dest: "{{ tls_dir }}/{{ inventory_hostname }}.key"
+    mode: "0600"
+  no_log: true
+
+- name: Copiar la CA
+  ansible.builtin.copy:
+    src: "{{ tls_ca_dir }}/ca.crt"
+    dest: "{{ tls_dir }}/ca.crt"
+    mode: "0644"
+
+- name: Confiar en la CA a nivel de sistema
+  ansible.builtin.copy:
+    src: "{{ tls_ca_dir }}/ca.crt"
+    dest: /usr/local/share/ca-certificates/correo-ca.crt
+    mode: "0644"
+  notify: Actualizar almacen de CAs

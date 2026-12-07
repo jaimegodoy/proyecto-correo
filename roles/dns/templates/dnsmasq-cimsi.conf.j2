@@ -1,0 +1,28 @@
+# Escuchar solo en la interfaz de red de monitor (evita conflicto con systemd-resolved en 127.0.0.53)
+listen-address=127.0.0.1,{{ hostvars['monitor']['ansible_host'] }}
+bind-interfaces
+domain-needed
+bogus-priv
+no-resolv
+
+# Reenviadores externos para salidas a Internet
+server=1.1.1.1
+server=8.8.8.8
+
+# Dominio interno del laboratorio
+domain={{ mail_domain }}
+local=/{{ mail_domain }}/
+expand-hosts
+
+# Registros A de los nodos
+{% for host in groups['all'] %}
+address=/{{ host }}.{{ mail_domain }}/{{ hostvars[host]['ansible_host'] }}
+{% endfor %}
+
+# Alias de servicio (IMAP / SMTP)
+address=/imap.{{ mail_domain }}/{{ hostvars['mail1']['ansible_host'] }}
+address=/smtp.{{ mail_domain }}/{{ hostvars['mx1']['ansible_host'] }}
+
+# Registros MX para el dominio de correo (alta disponibilidad)
+mx-host={{ mail_domain }},mx1.{{ mail_domain }},10
+mx-host={{ mail_domain }},mx2.{{ mail_domain }},20

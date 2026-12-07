@@ -1,0 +1,8 @@
+---
+- name: Compilar transport map
+  ansible.builtin.command: postmap /etc/postfix/transport
+
+- name: Reiniciar postfix
+  ansible.builtin.service:
+    name: postfix
+    state: restarted

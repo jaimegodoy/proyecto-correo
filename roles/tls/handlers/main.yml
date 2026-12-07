@@ -1,0 +1,3 @@
+---
+- name: Actualizar almacen de CAs
+  ansible.builtin.command: update-ca-certificates

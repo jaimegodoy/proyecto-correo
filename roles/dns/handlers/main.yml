@@ -1,0 +1,10 @@
+---
+- name: Reiniciar dnsmasq
+  ansible.builtin.service:
+    name: dnsmasq
+    state: restarted
+
+- name: Reiniciar systemd-resolved
+  ansible.builtin.service:
+    name: systemd-resolved
+    state: restarted

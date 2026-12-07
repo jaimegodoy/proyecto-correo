@@ -1,5 +1,13 @@
 ---
-- name: Persona 2 (pendiente)
-  hosts: localhost
-  gather_facts: false
-  tasks: []
+- name: Certificados TLS y DNS interno en todas las VMs
+  hosts: all
+  become: true
+  roles:
+    - tls
+    - dns
+
+- name: Servidor Postfix en nodos MX y buzones
+  hosts: mx:mail
+  become: true
+  roles:
+    - postfix

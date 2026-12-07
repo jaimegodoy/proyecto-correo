@@ -1,0 +1,39 @@
+---
+- name: Instalar dnsmasq en el servidor DNS (monitor)
+  ansible.builtin.apt:
+    name: dnsmasq
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  when: inventory_hostname in groups['monitor']
+
+- name: Configurar zona DNS interna de {{ mail_domain }} en dnsmasq
+  ansible.builtin.template:
+    src: dnsmasq-cimsi.conf.j2
+    dest: /etc/dnsmasq.d/cimsi.conf
+    mode: "0644"
+  when: inventory_hostname in groups['monitor']
+  notify: Reiniciar dnsmasq
+
+- name: Asegurar servicio dnsmasq activo y habilitado en monitor
+  ansible.builtin.service:
+    name: dnsmasq
+    state: started
+    enabled: true
+  when: inventory_hostname in groups['monitor']
+
+- name: Crear directorio de drop-in para systemd-resolved en todos los nodos
+  ansible.builtin.file:
+    path: /etc/systemd/resolved.conf.d
+    state: directory
+    mode: "0755"
+
+- name: Configurar monitor como servidor DNS principal en todos los nodos
+  ansible.builtin.copy:
+    dest: /etc/systemd/resolved.conf.d/cimsi-dns.conf
+    mode: "0644"
+    content: |
+      [Resolve]
+      DNS={{ hostvars['monitor']['ansible_host'] }}
+      Domains=~{{ mail_domain }}
+  notify: Reiniciar systemd-resolved
