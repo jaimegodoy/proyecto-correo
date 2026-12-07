@@ -1,0 +1,45 @@
+---
+- name: Instalar Rspamd y Redis
+  ansible.builtin.apt:
+    name:
+      - rspamd
+      - redis-server
+    state: present
+    update_cache: true
+
+- name: Configuracion local de Rspamd
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/rspamd/local.d/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - worker-proxy.inc
+    - actions.conf
+    - milter_headers.conf
+    - redis.conf
+  notify: Reiniciar rspamd
+
+- name: Interfaz web de Rspamd (solo si hay contrasena definida)
+  ansible.builtin.template:
+    src: worker-controller.inc.j2
+    dest: /etc/rspamd/local.d/worker-controller.inc
+    owner: root
+    group: root
+    mode: "0644"
+  when: rspamd_controller_password_hash is defined
+  notify: Reiniciar rspamd
+
+- name: Validar la configuracion
+  ansible.builtin.command: rspamadm configtest
+  changed_when: false
+
+- name: Habilitar y arrancar
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop:
+    - redis-server
+    - rspamd

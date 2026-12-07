@@ -1,0 +1,5 @@
+---
+- name: Reiniciar opendkim
+  ansible.builtin.service:
+    name: opendkim
+    state: restarted

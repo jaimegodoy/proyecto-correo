@@ -5,4 +5,4 @@ lan_cidr: 192.168.211.0/24
 tls_dir: /etc/ssl/mail
 tls_ca_dir: "{{ inventory_dir }}/../files/ca"
 dkim_selector: mail
-dkim_public_key: "PENDIENTE"   # la rellena Persona 6 al generar la clave DKIM
+dkim_public_key: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsBSvoQV2zYkEabs3Kk0WF75kb2GZsdzCrxHlEDnE869NbGPJPR+zcA2Td2zhGSowQXd8CpCZQYY+R47Va8s6XuwmzYuWgPk+XMpfhrP8QBtZNUYoMTXcJDnJI1IzsMmcfqDj77hyBI3npQSpnQTTFH4n4aPBAt3cnthVOfT0b8oaOUfIo5fn+tW/Wz3X6o18UVfYjyzh1Ydwxqz7+olGo9xDcZ1Gh5e09MC/ILHueBlhgDE70V90h5Ry1tySk/XfcQcWvjhcIOr/Jm4PLg4pwQ/HV6kYZNkXuagF6tuJcESnFmScsz843tvBHavDr9Inisw02sq8j61cHhDAEr9STwIDAQAB"   # la rellena Persona 6 al generar la clave DKIM

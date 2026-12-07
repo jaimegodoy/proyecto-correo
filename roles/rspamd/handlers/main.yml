@@ -1,0 +1,5 @@
+---
+- name: Reiniciar rspamd
+  ansible.builtin.service:
+    name: rspamd
+    state: restarted

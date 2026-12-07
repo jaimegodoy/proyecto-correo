@@ -1,0 +1,2 @@
+{% set d = mail_domain %}{% set s = dkim_selector %}
+{{ s }}._domainkey.{{ d }} {{ d }}:{{ s }}:{{ opendkim_key_path }}
