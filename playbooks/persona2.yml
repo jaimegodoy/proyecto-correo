@@ -6,8 +6,8 @@
     - tls
     - dns
 
-- name: Servidor Postfix en nodos MX y buzones
-  hosts: mx:mail
+- name: Servidor Postfix en nodos MX
+  hosts: mx
   become: true
   roles:
     - postfix

@@ -19,10 +19,23 @@ expand-hosts
 address=/{{ host }}.{{ mail_domain }}/{{ hostvars[host]['ansible_host'] }}
 {% endfor %}
 
-# Alias de servicio (IMAP / SMTP)
-address=/imap.{{ mail_domain }}/{{ hostvars['mail1']['ansible_host'] }}
-address=/smtp.{{ mail_domain }}/{{ hostvars['mx1']['ansible_host'] }}
+# Alias de servicios (HAProxy en MX y backend Dovecot en mail)
+{% for host in groups['mx'] %}
+address=/imap.{{ mail_domain }}/{{ hostvars[host]['ansible_host'] }}
+address=/smtp.{{ mail_domain }}/{{ hostvars[host]['ansible_host'] }}
+{% endfor %}
+{% for host in groups['mail'] %}
+address=/backend.{{ mail_domain }}/{{ hostvars[host]['ansible_host'] }}
+{% endfor %}
 
 # Registros MX para el dominio de correo (alta disponibilidad)
 mx-host={{ mail_domain }},mx1.{{ mail_domain }},10
 mx-host={{ mail_domain }},mx2.{{ mail_domain }},20
+
+# Registros TXT (SPF, DMARC y DKIM)
+txt-record={{ mail_domain }},"v=spf1 mx -all"
+txt-record=_dmarc.{{ mail_domain }},"v=DMARC1; p=quarantine; rua=mailto:postmaster@{{ mail_domain }}"
+{% if dkim_public_key is defined and dkim_public_key != "PENDIENTE" and dkim_public_key | length > 0 %}
+{% set dkim_record = "v=DKIM1; k=rsa; p=" ~ (dkim_public_key | regex_replace('\s+', '')) %}
+txt-record={{ dkim_selector }}._domainkey.{{ mail_domain }},{% for i in range(0, dkim_record | length, 250) %}"{{ dkim_record[i:i+250] }}"{{ "," if not loop.last else "" }}{% endfor %}
+{% endif %}

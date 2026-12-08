@@ -27,3 +27,6 @@ __pycache__/
 *.retry
 *.swp
 .DS_Store
+
+# Certificados locales de la CA
+files/ca/
