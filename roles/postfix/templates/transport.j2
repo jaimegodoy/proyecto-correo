@@ -1,2 +1,2 @@
-# Enrutamiento del dominio interno hacia el servidor de buzones
-{{ mail_domain }}    smtp:[imap.{{ mail_domain }}]:25
+# Enrutamiento del dominio interno hacia Dovecot por LMTP (puerto 24)
+{{ mail_domain }}    lmtp:inet:backend.{{ mail_domain }}:24
