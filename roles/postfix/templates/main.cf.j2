@@ -8,15 +8,10 @@ inet_protocols = ipv4
 # Red de confianza
 mynetworks = 127.0.0.0/8 {{ lan_cidr }}
 
-# Configuracion diferenciada segun rol del nodo (MX vs Buzones)
-{% if inventory_hostname in groups['mx'] %}
+# Configuracion de pasarela MX hacia buzones Dovecot (LMTP)
 mydestination = $myhostname, localhost.$mydomain, localhost
 relay_domains = {{ mail_domain }}
 transport_maps = hash:/etc/postfix/transport
-{% else %}
-mydestination = $myhostname, localhost.$mydomain, localhost, {{ mail_domain }}
-home_mailbox = Maildir/
-{% endif %}
 
 # TLS (certificados desplegados por el rol tls)
 smtpd_tls_cert_file = {{ tls_dir }}/{{ inventory_hostname }}.crt
@@ -38,7 +33,7 @@ smtpd_recipient_restrictions =
     permit_sasl_authenticated,
     reject_unauth_destination
 
-{% if inventory_hostname in groups['mx'] and postfix_milters | length > 0 %}
+{% if postfix_milters | length > 0 %}
 # Integracion con Rspamd / OpenDKIM (Persona 6)
 smtpd_milters = {{ postfix_milters | join(', ') }}
 non_smtpd_milters = {{ (postfix_non_smtpd_milters if postfix_non_smtpd_milters | length > 0 else postfix_milters) | join(', ') }}
