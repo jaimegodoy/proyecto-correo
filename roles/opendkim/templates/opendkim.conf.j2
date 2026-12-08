@@ -13,3 +13,4 @@ KeyTable                refile:{{ opendkim_dir }}/key.table
 SigningTable            refile:{{ opendkim_dir }}/signing.table
 InternalHosts           refile:{{ opendkim_dir }}/trusted.hosts
 ExternalIgnoreList      refile:{{ opendkim_dir }}/trusted.hosts
+Nameservers             {{ hostvars['monitor']['ansible_host'] }}
