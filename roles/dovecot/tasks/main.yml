@@ -1,0 +1,126 @@
+---
+- name: Instalar Dovecot
+  ansible.builtin.apt:
+    name:
+      - dovecot-core
+      - dovecot-imapd
+      - dovecot-pop3d
+      - dovecot-lmtpd
+      - dovecot-sieve
+    state: present
+    update_cache: true
+
+- name: Grupo vmail
+  ansible.builtin.group:
+    name: vmail
+    gid: "{{ dovecot_vmail_gid }}"
+
+- name: Usuario vmail
+  ansible.builtin.user:
+    name: vmail
+    uid: "{{ dovecot_vmail_uid }}"
+    group: vmail
+    home: "{{ dovecot_mail_root }}"
+    shell: /usr/sbin/nologin
+    create_home: false
+
+- name: Raíz de buzones con dueño vmail
+  ansible.builtin.file:
+    path: "{{ dovecot_mail_root }}"
+    state: directory
+    owner: vmail
+    group: vmail
+    mode: "0770"
+
+- name: Directorio de buzones del dominio
+  ansible.builtin.file:
+    path: "{{ dovecot_mail_root }}/{{ mail_domain }}"
+    state: directory
+    owner: vmail
+    group: vmail
+    mode: "0770"
+
+- name: Directorio de ganchos para otros roles (réplica de la persona 4)
+  ansible.builtin.file:
+    path: /etc/dovecot/extra.d
+    state: directory
+    mode: "0755"
+
+# --- Certificados: los de la persona 2 si existen; si no, el autofirmado ---
+- name: ¿Existe ya el certificado de la persona 2?
+  ansible.builtin.stat:
+    path: "{{ dovecot_ssl_cert }}"
+  register: dovecot_cert_p2
+
+- name: ¿Existe ya la CA de la persona 2?
+  ansible.builtin.stat:
+    path: "{{ dovecot_ssl_ca }}"
+  register: dovecot_ca_p2
+
+- name: Elegir certificado
+  ansible.builtin.set_fact:
+    dovecot_cert_in_use: "{{ dovecot_ssl_cert if dovecot_cert_p2.stat.exists else dovecot_ssl_fallback_cert }}"
+    dovecot_key_in_use: "{{ dovecot_ssl_key if dovecot_cert_p2.stat.exists else dovecot_ssl_fallback_key }}"
+    dovecot_ca_in_use: "{{ dovecot_ssl_ca if dovecot_ca_p2.stat.exists else '' }}"
+
+- name: Aviso si se usa el certificado autofirmado
+  ansible.builtin.debug:
+    msg: "Aún no hay certificado de la persona 2 en {{ dovecot_ssl_cert }}: uso {{ dovecot_ssl_fallback_cert }}"
+  when: not dovecot_cert_p2.stat.exists
+
+# --- Configuración ---
+- name: Configuración principal
+  ansible.builtin.template:
+    src: dovecot.conf.j2
+    dest: /etc/dovecot/dovecot.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reiniciar dovecot
+
+- name: Fichero de usuarios
+  ansible.builtin.template:
+    src: users.j2
+    dest: /etc/dovecot/users
+    owner: root
+    group: dovecot
+    mode: "0640"
+  notify: Reiniciar dovecot
+
+- name: Directorio de Sieve global
+  ansible.builtin.file:
+    path: /etc/dovecot/sieve/before.d
+    state: directory
+    mode: "0755"
+  when: dovecot_spam_to_junk
+
+- name: Regla de spam
+  ansible.builtin.copy:
+    src: spam.sieve
+    dest: /etc/dovecot/sieve/before.d/spam.sieve
+    mode: "0644"
+  register: dovecot_spam_rule
+  when: dovecot_spam_to_junk
+
+- name: Compilar la regla
+  ansible.builtin.command: sievec /etc/dovecot/sieve/before.d/spam.sieve
+  when: dovecot_spam_to_junk and dovecot_spam_rule.changed
+
+- name: Validar la configuración
+  ansible.builtin.command: doveconf -n
+  changed_when: false
+
+- name: Habilitar y arrancar Dovecot
+  ansible.builtin.service:
+    name: dovecot
+    state: started
+    enabled: true
+
+- name: Aplicar el reinicio pendiente antes de comprobar puertos
+  ansible.builtin.meta: flush_handlers
+
+- name: Comprobar que escuchan LMTP, IMAPS y POP3S
+  ansible.builtin.wait_for:
+    port: "{{ item }}"
+    timeout: 30
+  loop: ["{{ dovecot_lmtp_port }}", 993, 995]

@@ -1,5 +1,7 @@
 ---
-- name: Persona 3 (pendiente)
-  hosts: localhost
-  gather_facts: false
-  tasks: []
+# Persona 3: Dovecot (IMAPS, POP3S, LMTP) en mail1 y mail2
+- name: Dovecot en los nodos de buzones
+  hosts: mail
+  become: true
+  roles:
+    - dovecot

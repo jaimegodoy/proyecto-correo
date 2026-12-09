@@ -1,0 +1,109 @@
+# Gestionado por Ansible (rol dovecot, persona 3). No editar a mano.
+# Comprobar con: doveconf -n
+
+protocols = imap pop3 lmtp
+listen = *
+
+# Gancho para otros roles (réplica de la persona 4).
+# Va ANTES de los bloques protocol para que su mail_plugins se herede en LMTP/IMAP.
+!include_try /etc/dovecot/extra.d/*.conf
+
+# ---- Buzones: /var/mail/vhosts/<dominio>/<usuario>/Maildir ----
+mail_location = maildir:~/Maildir
+mail_uid = vmail
+mail_gid = vmail
+first_valid_uid = {{ dovecot_vmail_uid }}
+last_valid_uid = {{ dovecot_vmail_uid }}
+mail_privileged_group = vmail
+
+namespace inbox {
+  inbox = yes
+  mailbox Drafts {
+    special_use = \Drafts
+    auto = subscribe
+  }
+  mailbox Junk {
+    special_use = \Junk
+    auto = subscribe
+  }
+  mailbox Sent {
+    special_use = \Sent
+    auto = subscribe
+  }
+  mailbox Trash {
+    special_use = \Trash
+    auto = subscribe
+  }
+}
+
+# ---- Autenticación: el mismo fichero para passdb y userdb (permite listar usuarios) ----
+disable_plaintext_auth = yes
+auth_mechanisms = plain login
+
+passdb {
+  driver = passwd-file
+  args = username_format=%u /etc/dovecot/users
+}
+
+userdb {
+  driver = passwd-file
+  args = username_format=%u /etc/dovecot/users
+  default_fields = uid=vmail gid=vmail home={{ dovecot_mail_root }}/%d/%n
+}
+
+# ---- TLS ----
+ssl = required
+ssl_cert = <{{ dovecot_cert_in_use }}
+ssl_key = <{{ dovecot_key_in_use }}
+{% if dovecot_ca_in_use %}
+ssl_ca = <{{ dovecot_ca_in_use }}
+{% endif %}
+ssl_min_protocol = TLSv1.2
+
+# ---- Servicios: solo puertos cifrados (993 y 995); 143 y 110 cerrados ----
+service imap-login {
+  inet_listener imap {
+    port = 0
+  }
+  inet_listener imaps {
+    port = 993
+    ssl = yes
+  }
+}
+
+service pop3-login {
+  inet_listener pop3 {
+    port = 0
+  }
+  inet_listener pop3s {
+    port = 995
+    ssl = yes
+  }
+}
+
+# ---- LMTP por red: Postfix (mx1/mx2) entrega aquí ----
+# Sin contraseña: el cortafuegos debe permitir el puerto {{ dovecot_lmtp_port }} SOLO desde mx1 y mx2.
+service lmtp {
+  inet_listener lmtp {
+    address = {{ dovecot_lmtp_address }}
+    port = {{ dovecot_lmtp_port }}
+  }
+}
+
+protocol lmtp {
+  postmaster_address = postmaster@{{ mail_domain }}
+{% if dovecot_spam_to_junk %}
+  mail_plugins = $mail_plugins sieve
+{% endif %}
+}
+
+{% if dovecot_spam_to_junk %}
+# ---- Sieve: mover el spam a Junk ----
+plugin {
+  sieve = file:~/sieve;active=~/.dovecot.sieve
+  sieve_before = /etc/dovecot/sieve/before.d/
+}
+{% endif %}
+
+log_path = syslog
+auth_verbose = yes

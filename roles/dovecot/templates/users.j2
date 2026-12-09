@@ -1,0 +1,6 @@
+# {{ ansible_managed }}
+# Formato passwd-file: usuario:hash:uid:gid:(gecos):home:(shell):(extra)
+# uid, gid y home son obligatorios para que Dovecot use la linea como userdb.
+{% for u in mail_users %}
+{{ u.name }}@{{ mail_domain }}:{{ u.hash }}:{{ dovecot_vmail_uid }}:{{ dovecot_vmail_gid }}::{{ dovecot_mail_root }}/{{ mail_domain }}/{{ u.name }}::
+{% endfor %}
