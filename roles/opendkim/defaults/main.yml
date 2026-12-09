@@ -1,0 +1,4 @@
+---
+opendkim_key_src: "{{ playbook_dir }}/../files/dkim/{{ dkim_selector }}.private"
+opendkim_dir: /etc/opendkim
+opendkim_key_path: "{{ opendkim_dir }}/keys/{{ mail_domain }}.{{ dkim_selector }}.private"

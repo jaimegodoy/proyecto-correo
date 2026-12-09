@@ -1,0 +1,49 @@
+---
+- name: Instalar OpenDKIM
+  ansible.builtin.apt:
+    name:
+      - opendkim
+      - opendkim-tools
+    state: present
+    update_cache: true
+
+- name: Directorios
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: opendkim
+    group: opendkim
+    mode: "0750"
+  loop:
+    - "{{ opendkim_dir }}"
+    - "{{ opendkim_dir }}/keys"
+
+- name: Clave privada
+  ansible.builtin.copy:
+    src: "{{ opendkim_key_src }}"
+    dest: "{{ opendkim_key_path }}"
+    owner: opendkim
+    group: opendkim
+    mode: "0600"
+  no_log: true
+  notify: Reiniciar opendkim
+
+- name: Configuracion y tablas
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    owner: root
+    group: opendkim
+    mode: "0640"
+  loop:
+    - { src: opendkim.conf.j2, dest: /etc/opendkim.conf }
+    - { src: key.table.j2, dest: "{{ opendkim_dir }}/key.table" }
+    - { src: signing.table.j2, dest: "{{ opendkim_dir }}/signing.table" }
+    - { src: trusted.hosts.j2, dest: "{{ opendkim_dir }}/trusted.hosts" }
+  notify: Reiniciar opendkim
+
+- name: Habilitar y arrancar
+  ansible.builtin.service:
+    name: opendkim
+    state: started
+    enabled: true

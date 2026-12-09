@@ -1,0 +1,4 @@
+---
+rspamd_reject_score: 15
+rspamd_header_score: 6
+# rspamd_controller_password_hash: "$2$..."

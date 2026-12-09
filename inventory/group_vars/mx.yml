@@ -1,2 +1,6 @@
 ---
 # Variables de mx1 y mx2. Persona 6 anadira postfix_milters.
+
+postfix_milters:
+  - inet:127.0.0.1:8891
+  - inet:127.0.0.1:11332

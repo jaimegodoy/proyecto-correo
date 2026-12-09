@@ -1,5 +1,7 @@
 ---
-- name: Persona 6 (pendiente)
-  hosts: localhost
-  gather_facts: false
-  tasks: []
+- name: Antispam y firma DKIM en los MX
+  hosts: mx
+  become: true
+  roles:
+    - rspamd
+    - opendkim
