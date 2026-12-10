@@ -13,3 +13,8 @@ mail_users:
     hash: '{SHA512-CRYPT}$6$HvW3HZXUN3jz6s7W$z3ZtyB5OXnFgJa6qNJLtAE.YnJnid.zwKG5cPuVky6A2KxcpqB7OnLb3Ib5O9nddlqHYFPmf8ja4ZP/6ZbPXN1'
 
 # ---- Persona 4: replicacion (anadir debajo) ----
+
+# Contrasena compartida por doveadm entre mail1 y mail2 (puerto 12345).
+# Solo laboratorio: en produccion iria cifrada con ansible-vault.
+dovecot_replica_password: "ReplicaCimsi2026"
+dovecot_doveadm_port: 12345
