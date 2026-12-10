@@ -1,0 +1,17 @@
+---
+# Rol haproxy (Persona 4): reparte IMAPS (993) y POP3S (995) entre mail1 y mail2.
+# Se instala en mx1 y mx2. Modo TCP: no descifra, el certificado lo presenta Dovecot.
+
+haproxy_services:
+  - name: imaps
+    port: 993
+  - name: pop3s
+    port: 995
+
+# Comprobacion de salud de los backends
+haproxy_check_inter: 3s
+haproxy_check_fall: 2
+haproxy_check_rise: 2
+
+# Pagina de estadisticas (solo local: ssh -L 8404:127.0.0.1:8404 ubuntu@mx1)
+haproxy_stats_bind: 127.0.0.1:8404
