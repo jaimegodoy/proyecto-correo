@@ -1,0 +1,34 @@
+---
+- name: Instalar HAProxy
+  ansible.builtin.apt:
+    name: haproxy
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Configuracion de HAProxy (se valida antes de sustituir el fichero)
+  ansible.builtin.template:
+    src: haproxy.cfg.j2
+    dest: /etc/haproxy/haproxy.cfg
+    owner: root
+    group: root
+    mode: "0644"
+    validate: "haproxy -c -f %s"
+  notify: Recargar haproxy
+
+- name: Habilitar y arrancar HAProxy
+  ansible.builtin.service:
+    name: haproxy
+    state: started
+    enabled: true
+
+- name: Aplicar la recarga pendiente antes de comprobar puertos
+  ansible.builtin.meta: flush_handlers
+
+- name: Comprobar que HAProxy escucha en 993 y 995
+  ansible.builtin.wait_for:
+    port: "{{ item.port }}"
+    timeout: 30
+  loop: "{{ haproxy_services }}"
+  loop_control:
+    label: "{{ item.name }}:{{ item.port }}"
