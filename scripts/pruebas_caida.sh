@@ -125,6 +125,7 @@ fi
 echo "== 3. Recuperacion de mail1 y replica =="
 t0
 arrancar "$MAIL1" dovecot
+sleep 5; rsh "$MAIL2" "sudo doveadm replicator replicate -f $CUENTA" >/dev/null 2>&1
 if buscar "$MAIL1" "$A2" "$((ESPERA_REPLICA * 3))"; then
   pasa "Recuperacion y replica" "start dovecot en mail1; buscar el correo de la prueba 2" "El correo recibido en mail2 aparece en mail1" "" "$(dt)"
 else
@@ -158,6 +159,7 @@ else
   falla "Doble fallo (mx1 y mail1)" "stop postfix+haproxy en mx1 y dovecot en mail1; enviar por mx2 y leer por mx2:993" "Funciona por mx2, mail2 y HAProxy de mx2" "" "$(dt)"
 fi
 arrancar "$MX1" postfix; arrancar "$MX1" haproxy; arrancar "$MAIL1" dovecot
+sleep 5; rsh "$MAIL2" "sudo doveadm replicator replicate -f $CUENTA" >/dev/null 2>&1
 echo "   (esperando a que mail1 recupere el correo de la prueba 6)"
 buscar "$MAIL1" "$A6" "$((ESPERA_REPLICA * 3))" && echo "   replicado en mail1" || echo "   AVISO: aun no esta en mail1"
 
