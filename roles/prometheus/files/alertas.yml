@@ -1,0 +1,71 @@
+# Persona 5 - Reglas de alerta
+
+groups:
+  - name: monitorizacion_correo
+    rules:
+
+      - alert: NodoCaido
+        expr: up{job="node"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Nodo {{ $labels.host }} sin metricas'
+
+      - alert: ServicioCorreoCaido
+        expr: probe_success == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Servicio {{ $labels.instance }} no disponible'
+
+      - alert: CertificadoPorCaducar
+        expr: (probe_ssl_earliest_cert_expiry - time()) < 14 * 86400
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Certificado de {{ $labels.instance }} caduca en menos de 14 dias'
+
+      - alert: CPUAlta
+        expr: 100 - avg by (host) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'CPU superior al 85% en {{ $labels.host }}'
+
+      - alert: MemoriaBaja
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Menos del 10% de memoria disponible en {{ $labels.host }}'
+
+      - alert: DiscoCasiLleno
+        expr: >-
+          node_filesystem_avail_bytes{fstype=~"ext4|xfs"}
+          / node_filesystem_size_bytes{fstype=~"ext4|xfs"} < 0.15
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Menos del 15% de disco disponible en {{ $labels.host }}'
+
+      - alert: ColaPostfixElevada
+        expr: postfix_showq_message_age_seconds_count{queue="deferred"} > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Mas de 10 correos aplazados en {{ $labels.host }}'
+
+      - alert: ExportadorCaido
+        expr: up{job=~"postfix|blackbox|blackbox_.*"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Fallo recogiendo metricas de {{ $labels.instance }}'

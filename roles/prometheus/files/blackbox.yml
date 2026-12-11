@@ -1,0 +1,63 @@
+# Persona 5 - Modulos de comprobacion de servicios
+
+modules:
+
+  tcp_connect:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      preferred_ip_protocol: ip4
+
+  smtp_banner:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      preferred_ip_protocol: ip4
+      query_response:
+        - expect: '^220 '
+
+  imaps_banner:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      preferred_ip_protocol: ip4
+      tls: true
+      tls_config:
+        insecure_skip_verify: false
+      query_response:
+        - expect: '^\* OK'
+
+  pop3s_banner:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      preferred_ip_protocol: ip4
+      tls: true
+      tls_config:
+        insecure_skip_verify: false
+      query_response:
+        - expect: '^\+OK'
+
+  haproxy_imaps:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      preferred_ip_protocol: ip4
+      tls: true
+      tls_config:
+        server_name: imap.cimsi.lab
+        insecure_skip_verify: false
+      query_response:
+        - expect: '^\* OK'
+
+  haproxy_pop3s:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      preferred_ip_protocol: ip4
+      tls: true
+      tls_config:
+        server_name: imap.cimsi.lab
+        insecure_skip_verify: false
+      query_response:
+        - expect: '^\+OK'

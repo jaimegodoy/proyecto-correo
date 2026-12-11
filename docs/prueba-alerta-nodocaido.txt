@@ -1,0 +1,76 @@
+00:26:49
+NodoCaido: inactive
+--------------------------
+00:26:59
+NodoCaido: inactive
+--------------------------
+00:27:09
+NodoCaido: pending
+Maquina: mx1
+--------------------------
+00:27:19
+NodoCaido: pending
+Maquina: mx1
+--------------------------
+00:27:29
+NodoCaido: pending
+Maquina: mx1
+--------------------------
+00:27:39
+NodoCaido: pending
+Maquina: mx1
+--------------------------
+00:27:49
+NodoCaido: pending
+Maquina: mx1
+--------------------------
+00:27:59
+NodoCaido: pending
+Maquina: mx1
+--------------------------
+00:28:09
+NodoCaido: firing
+Maquina: mx1
+--------------------------
+00:28:19
+NodoCaido: firing
+Maquina: mx1
+--------------------------
+00:28:29
+NodoCaido: firing
+Maquina: mx1
+--------------------------
+00:28:39
+NodoCaido: firing
+Maquina: mx1
+--------------------------
+00:28:49
+NodoCaido: firing
+Maquina: mx1
+--------------------------
+00:28:59
+NodoCaido: firing
+Maquina: mx1
+--------------------------
+00:29:09
+NodoCaido: firing
+Maquina: mx1
+--------------------------
+00:29:20
+NodoCaido: firing
+Maquina: mx1
+--------------------------
+00:29:30
+NodoCaido: firing
+Maquina: mx1
+--------------------------
+00:29:40
+NodoCaido: firing
+Maquina: mx1
+--------------------------
+00:29:50
+NodoCaido: inactive
+--------------------------
+00:30:00
+NodoCaido: inactive
+--------------------------

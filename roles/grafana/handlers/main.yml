@@ -1,0 +1,7 @@
+---
+# Persona 5 - Handler de Grafana
+
+- name: Reiniciar Grafana
+  ansible.builtin.service:
+    name: grafana-server
+    state: restarted

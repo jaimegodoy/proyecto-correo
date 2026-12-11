@@ -1,0 +1,113 @@
+PROYECTO CIMSI - SMOKE TEST
+Fecha: 12/12/2026 00:17:16
+Dominio: cimsi.lab
+Nodo de control: 192.168.211.7
+
+==================================================
+1. COMPROBACION DNS
+==================================================
+[ OK ] DNS MX cimsi.lab - mx1.cimsi.lab.
+[ OK ] DNS MX cimsi.lab - mx2.cimsi.lab.
+[ OK ] DNS A imap.cimsi.lab - 192.168.211.3
+[ OK ] DNS A imap.cimsi.lab - 192.168.211.4
+[ OK ] DNS A backend.cimsi.lab - 192.168.211.5
+[ OK ] DNS A backend.cimsi.lab - 192.168.211.6
+[ OK ] DNS TXT cimsi.lab - v=spf1
+[ OK ] DNS TXT _dmarc.cimsi.lab - v=DMARC1
+[ OK ] DNS TXT mail._domainkey.cimsi.lab - v=DKIM1
+
+==================================================
+2. SERVIDORES MX
+==================================================
+[ OK ] mx1 - Puerto 25 disponible
+[ OK ] mx1 - Puerto 993 disponible
+[ OK ] mx1 - Puerto 995 disponible
+[ OK ] mx1 - Puerto 9100 disponible
+[ OK ] mx1 - Puerto 9154 disponible
+[ OK ] mx2 - Puerto 25 disponible
+[ OK ] mx2 - Puerto 993 disponible
+[ OK ] mx2 - Puerto 995 disponible
+[ OK ] mx2 - Puerto 9100 disponible
+[ OK ] mx2 - Puerto 9154 disponible
+
+==================================================
+3. SERVIDORES DOVECOT
+==================================================
+[ OK ] mail1 - Puerto 993 disponible
+[ OK ] mail1 - Puerto 995 disponible
+[ OK ] mail1 - Puerto 9100 disponible
+[ OK ] mail2 - Puerto 993 disponible
+[ OK ] mail2 - Puerto 995 disponible
+[ OK ] mail2 - Puerto 9100 disponible
+
+==================================================
+4. SERVICIOS DE MONITORIZACION
+==================================================
+[ OK ] monitor - Puerto 53 disponible
+[ OK ] monitor - Puerto 9090 disponible
+[ OK ] monitor - Puerto 9100 disponible
+[ OK ] monitor - Puerto 3000 disponible
+[ OK ] Blackbox Exporter disponible
+[ OK ] Prometheus operativo
+[ OK ] Grafana y base de datos operativos
+
+==================================================
+5. CERTIFICADOS TLS
+==================================================
+[ OK ] Certificado SMTP valido en mx1
+[ OK ] Certificado SMTP valido en mx2
+[ OK ] Certificado IMAPS valido en mail1
+[ OK ] Certificado IMAPS valido en mail2
+
+==================================================
+6. COMUNICACION LMTP DESDE LOS MX
+==================================================
+[ OK ] LMTP desde ambos MX hacia mail1
+[ OK ] LMTP desde ambos MX hacia mail2
+
+==================================================
+7. RSPAMD Y OPENDKIM
+==================================================
+[ OK ] rspamd activo en ambos MX
+[ OK ] opendkim activo en ambos MX
+
+==================================================
+8. OBJETIVOS DE PROMETHEUS
+==================================================
+Objetivos encontrados: 19
+[ OK ] Prometheus recoge todos los objetivos
+
+==================================================
+9. DISPONIBILIDAD DE SERVICIOS BLACKBOX
+==================================================
+192.168.211.3:993 OK
+192.168.211.3:995 OK
+192.168.211.4:993 OK
+192.168.211.4:995 OK
+mail1.cimsi.lab:993 OK
+mail1.cimsi.lab:995 OK
+mail2.cimsi.lab:993 OK
+mail2.cimsi.lab:995 OK
+mx1.cimsi.lab:25 OK
+mx2.cimsi.lab:25 OK
+[ OK ] Sondas de Blackbox correctas
+
+==================================================
+10. ENVIO Y REPLICACION DE CORREO
+==================================================
+[ OK ] Correo aceptado por mx1
+[ OK ] Mensaje localizado en mail1
+[ OK ] Mensaje localizado en mail2
+
+==================================================
+11. PRUEBA ANTISPAM GTUBE
+==================================================
+[ OK ] GTUBE rechazado por el filtro antispam
+
+==================================================
+RESULTADO FINAL
+==================================================
+Comprobaciones correctas: 46
+Comprobaciones fallidas: 0
+Total: 46
+RESULTADO: TODO CORRECTO

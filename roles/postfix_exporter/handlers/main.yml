@@ -1,0 +1,7 @@
+---
+# Persona 5 - Reinicio de Postfix Exporter
+
+- name: Reiniciar Postfix Exporter
+  ansible.builtin.service:
+    name: prometheus-postfix-exporter
+    state: restarted

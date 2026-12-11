@@ -1,0 +1,40 @@
+---
+# Persona 5 - Monitorizacion del servidor de correo
+# Instalacion de Postfix Exporter en mx1 y mx2
+
+- name: Instalar Postfix Exporter
+  ansible.builtin.apt:
+    name: prometheus-postfix-exporter
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Obtener usuario del servicio Postfix Exporter
+  ansible.builtin.command:
+    cmd: systemctl show prometheus-postfix-exporter --property=User --value
+  register: postfix_exporter_user
+  changed_when: false
+
+- name: Permitir al exportador leer los registros de correo
+  ansible.builtin.user:
+    name: "{{ postfix_exporter_user.stdout | trim }}"
+    groups: adm
+    append: true
+  when: (postfix_exporter_user.stdout | trim) not in ['', 'root']
+  notify: Reiniciar Postfix Exporter
+
+- name: Habilitar y arrancar Postfix Exporter
+  ansible.builtin.service:
+    name: prometheus-postfix-exporter
+    state: started
+    enabled: true
+
+- name: Aplicar los reinicios pendientes
+  ansible.builtin.meta: flush_handlers
+
+- name: Comprobar que Postfix Exporter escucha en el puerto 9154
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: 9154
+    state: started
+    timeout: 30

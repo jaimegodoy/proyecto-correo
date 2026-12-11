@@ -1,5 +1,22 @@
 ---
-- name: Persona 5 (pendiente)
-  hosts: localhost
-  gather_facts: false
-  tasks: []
+# Persona 5 - Monitorizacion y verificacion
+# Proyecto CIMSI - Servicio de correo en alta disponibilidad
+
+- name: Monitorizacion de recursos en todas las maquinas
+  hosts: all
+  become: true
+  roles:
+    - node_exporter
+
+- name: Monitorizacion de Postfix en los servidores MX
+  hosts: mx
+  become: true
+  roles:
+    - postfix_exporter
+
+- name: Servidor central de monitorizacion
+  hosts: monitor
+  become: true
+  roles:
+    - prometheus
+    - grafana

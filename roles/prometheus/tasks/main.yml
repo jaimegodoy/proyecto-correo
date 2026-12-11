@@ -1,0 +1,98 @@
+---
+# Persona 5 - Instalacion y configuracion de Prometheus y Blackbox
+
+- name: Instalar Prometheus y Blackbox Exporter
+  ansible.builtin.apt:
+    name:
+      - prometheus
+      - prometheus-blackbox-exporter
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Crear directorio de reglas
+  ansible.builtin.file:
+    path: /etc/prometheus/rules
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Copiar reglas de alerta
+  ansible.builtin.copy:
+    src: alertas.yml
+    dest: /etc/prometheus/rules/alertas.yml
+    owner: root
+    group: root
+    mode: '0644'
+    validate: '/usr/bin/promtool check rules %s'
+  notify: Reiniciar Prometheus
+
+- name: Generar configuracion de Prometheus
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: /etc/prometheus/prometheus.yml
+    owner: root
+    group: root
+    mode: '0644'
+    validate: '/usr/bin/promtool check config %s'
+  notify: Reiniciar Prometheus
+
+- name: Copiar configuracion de Blackbox
+  ansible.builtin.copy:
+    src: blackbox.yml
+    dest: /etc/prometheus/blackbox.yml
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Reiniciar Blackbox
+
+- name: Establecer configuracion de arranque de Blackbox
+  ansible.builtin.lineinfile:
+    path: /etc/default/prometheus-blackbox-exporter
+    regexp: '^ARGS='
+    line: 'ARGS="--config.file=/etc/prometheus/blackbox.yml --web.listen-address=127.0.0.1:{{ blackbox_port }}"'
+    create: true
+    mode: '0644'
+  notify: Reiniciar Blackbox
+
+- name: Validar configuracion de Prometheus
+  ansible.builtin.command:
+    cmd: promtool check config /etc/prometheus/prometheus.yml
+  changed_when: false
+
+- name: Validar reglas de alerta
+  ansible.builtin.command:
+    cmd: promtool check rules /etc/prometheus/rules/alertas.yml
+  changed_when: false
+
+- name: Habilitar y arrancar servicios
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop:
+    - prometheus-blackbox-exporter
+    - prometheus
+
+- name: Aplicar reinicios pendientes
+  ansible.builtin.meta: flush_handlers
+
+- name: Comprobar disponibilidad de los puertos
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ item }}"
+    state: started
+    timeout: 30
+  loop:
+    - "{{ prometheus_port }}"
+    - "{{ blackbox_port }}"
+
+- name: Comprobar que Prometheus esta preparado
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ prometheus_port }}/-/ready"
+    status_code: 200
+  register: prometheus_ready
+  retries: 10
+  delay: 3
+  until: prometheus_ready.status == 200

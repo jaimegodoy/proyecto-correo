@@ -1,0 +1,144 @@
+---
+# Persona 5 - Instalacion y configuracion de Grafana
+
+- name: Instalar dependencias de Grafana
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - gnupg
+      - curl
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Crear directorio de claves APT
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: '0755'
+
+- name: Descargar clave oficial de Grafana
+  ansible.builtin.get_url:
+    url: https://apt.grafana.com/gpg.key
+    dest: /etc/apt/keyrings/grafana.asc
+    mode: '0644'
+
+- name: Incorporar repositorio oficial de Grafana
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/etc/apt/keyrings/grafana.asc] https://apt.grafana.com stable main"
+    filename: grafana
+    state: present
+    update_cache: true
+
+- name: Instalar Grafana
+  ansible.builtin.apt:
+    name: grafana
+    state: present
+    policy_rc_d: 101
+
+- name: Configurar usuario de administracion
+  community.general.ini_file:
+    path: /etc/grafana/grafana.ini
+    section: security
+    option: admin_user
+    value: "{{ grafana_admin_user }}"
+    mode: '0640'
+    owner: root
+    group: grafana
+  notify: Reiniciar Grafana
+
+- name: Configurar contrasena inicial de Grafana
+  community.general.ini_file:
+    path: /etc/grafana/grafana.ini
+    section: security
+    option: admin_password
+    value: "{{ lookup('ansible.builtin.password', '/home/ubuntu/.grafana-p5-password length=28 chars=ascii_letters,digits') }}"
+    mode: '0640'
+    owner: root
+    group: grafana
+  no_log: true
+  notify: Reiniciar Grafana
+
+- name: Configurar puerto de Grafana
+  community.general.ini_file:
+    path: /etc/grafana/grafana.ini
+    section: server
+    option: http_port
+    value: "{{ grafana_port }}"
+    mode: '0640'
+    owner: root
+    group: grafana
+  notify: Reiniciar Grafana
+
+- name: Configurar Prometheus como fuente de datos
+  ansible.builtin.template:
+    src: prometheus-datasource.yml.j2
+    dest: /etc/grafana/provisioning/datasources/prometheus.yml
+    owner: root
+    group: grafana
+    mode: '0640'
+  notify: Reiniciar Grafana
+
+- name: Crear directorio de dashboards
+  ansible.builtin.file:
+    path: "{{ grafana_dashboard_dir }}"
+    state: directory
+    owner: grafana
+    group: grafana
+    mode: '0750'
+
+- name: Configurar la carga automatica de dashboards
+  ansible.builtin.template:
+    src: dashboards.yml.j2
+    dest: /etc/grafana/provisioning/dashboards/cimsi.yml
+    owner: root
+    group: grafana
+    mode: '0640'
+  notify: Reiniciar Grafana
+
+- name: Descargar dashboard Node Exporter Full
+  ansible.builtin.get_url:
+    url: "https://grafana.com/api/dashboards/{{ grafana_dashboard_id }}/revisions/{{ grafana_dashboard_revision }}/download"
+    dest: /var/cache/grafana-node-exporter-original.json
+    mode: '0644'
+    force: false
+
+- name: Leer dashboard descargado
+  ansible.builtin.slurp:
+    src: /var/cache/grafana-node-exporter-original.json
+  register: grafana_dashboard_original
+
+- name: Adaptar el dashboard a nuestra fuente Prometheus
+  ansible.builtin.copy:
+    content: "{{ grafana_dashboard_original.content | b64decode | replace('${DS_PROMETHEUS}', grafana_datasource_uid) | from_json | combine({'id': none}) | to_nice_json }}"
+    dest: "{{ grafana_dashboard_dir }}/node-exporter-full.json"
+    owner: grafana
+    group: grafana
+    mode: '0640'
+  notify: Reiniciar Grafana
+
+- name: Habilitar y arrancar Grafana
+  ansible.builtin.service:
+    name: grafana-server
+    state: started
+    enabled: true
+
+- name: Aplicar reinicios pendientes
+  ansible.builtin.meta: flush_handlers
+
+- name: Comprobar puerto de Grafana
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ grafana_port }}"
+    state: started
+    timeout: 90
+
+- name: Comprobar estado de Grafana
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ grafana_port }}/api/health"
+    status_code: 200
+    return_content: true
+  register: grafana_health
+  retries: 15
+  delay: 4
+  until: grafana_health.status == 200 and grafana_health.json.database == 'ok'
