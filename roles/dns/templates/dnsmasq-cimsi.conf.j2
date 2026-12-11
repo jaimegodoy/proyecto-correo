@@ -20,12 +20,9 @@ address=/{{ host }}.{{ mail_domain }}/{{ hostvars[host]['ansible_host'] }}
 {% endfor %}
 
 # Alias de servicios (HAProxy en MX y backend Dovecot en mail)
-address=/imap.{{ mail_domain }}/{{ hostvars['mail1']['ansible_host'] }}
 {% for host in groups['mx'] %}
+address=/imap.{{ mail_domain }}/{{ hostvars[host]['ansible_host'] }}
 address=/smtp.{{ mail_domain }}/{{ hostvars[host]['ansible_host'] }}
-{% endfor %}
-{% for host in groups['mail'] %}
-address=/backend.{{ mail_domain }}/{{ hostvars[host]['ansible_host'] }}
 {% endfor %}
 
 # Registros MX para el dominio de correo (alta disponibilidad)
