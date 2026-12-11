@@ -1,0 +1,56 @@
+---
+# Rol dovecot_replication (Persona 4).
+# Requisitos del rol dovecot (Persona 3): userdb passwd-file, directorio
+# /etc/dovecot/extra.d incluido antes de los bloques protocol y vmail 5000.
+
+- name: Comprobar que el rol dovecot de la Persona 3 ya se ha aplicado
+  ansible.builtin.stat:
+    path: /etc/dovecot/extra.d
+  register: replica_extra_d
+
+- name: Parar si falta el gancho extra.d de Dovecot
+  ansible.builtin.assert:
+    that: replica_extra_d.stat.exists and replica_extra_d.stat.isdir
+    fail_msg: >-
+      No existe /etc/dovecot/extra.d en {{ inventory_hostname }}.
+      Ejecuta antes playbooks/persona3.yml (rol dovecot).
+    quiet: true
+
+- name: Comprobar que hay exactamente dos nodos de buzones
+  ansible.builtin.assert:
+    that: groups['mail'] | length == 2
+    fail_msg: "La replica esta pensada para dos nodos en el grupo mail (mail1 y mail2)."
+    quiet: true
+
+- name: Configuracion de replicacion en extra.d
+  ansible.builtin.template:
+    src: replication.conf.j2
+    dest: /etc/dovecot/extra.d/replication.conf
+    owner: root
+    group: dovecot
+    mode: "0640"   # contiene la contrasena de replicacion
+  register: replica_conf
+  notify: Reiniciar dovecot
+
+- name: Validar la configuracion completa de Dovecot
+  ansible.builtin.command: doveconf -n
+  changed_when: false
+
+- name: Aplicar el reinicio pendiente antes de comprobar el puerto
+  ansible.builtin.meta: flush_handlers
+
+- name: Comprobar que doveadm escucha en el puerto de replica
+  ansible.builtin.wait_for:
+    port: "{{ dovecot_doveadm_port }}"
+    timeout: 30
+
+- name: Comprobar que el nodo par es accesible por el puerto de replica
+  ansible.builtin.wait_for:
+    host: "{{ dovecot_replica_peer }}"
+    port: "{{ dovecot_doveadm_port }}"
+    timeout: 60
+
+- name: Forzar una primera replicacion completa (solo si ha cambiado la configuracion)
+  ansible.builtin.command: doveadm replicator replicate -f '*'
+  when: replica_conf.changed
+  changed_when: true

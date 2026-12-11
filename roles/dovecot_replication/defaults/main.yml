@@ -1,0 +1,16 @@
+---
+# Rol dovecot_replication (Persona 4).
+# Replica asincrona y en los dos sentidos entre mail1 y mail2 (Dovecot dsync).
+
+# Valores por defecto; los reales estan en inventory/group_vars/mail.yml
+dovecot_doveadm_port: 12345
+dovecot_replica_password: "CambiaEstaClave"
+
+# Nodo par: el otro miembro del grupo mail (mail1 -> mail2 y mail2 -> mail1).
+# Se usa la IP del inventario para no depender del DNS.
+dovecot_replica_peer_name: "{{ groups['mail'] | reject('equalto', inventory_hostname) | first }}"
+dovecot_replica_peer: "{{ hostvars[dovecot_replica_peer_name].ansible_host }}"
+
+# Conexiones simultaneas de replica y cada cuanto se hace una sincronizacion completa
+dovecot_replication_max_conns: 10
+dovecot_replication_full_sync_interval: 1h

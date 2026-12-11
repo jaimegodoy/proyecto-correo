@@ -1,5 +1,15 @@
 ---
-- name: Persona 4 (pendiente)
-  hosts: localhost
-  gather_facts: false
-  tasks: []
+# Persona 4: alta disponibilidad
+#  - Replica de buzones entre mail1 y mail2 (necesita el rol dovecot de la Persona 3)
+#  - HAProxy en mx1 y mx2 para IMAPS (993) y POP3S (995)
+- name: Replicacion de buzones
+  hosts: mail
+  become: true
+  roles:
+    - dovecot_replication
+
+- name: Balanceador de IMAP y POP3
+  hosts: mx
+  become: true
+  roles:
+    - haproxy

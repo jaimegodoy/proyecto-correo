@@ -1,0 +1,44 @@
+# {{ ansible_managed }}
+# Rol dovecot_replication (Persona 4). Se carga desde el dovecot.conf de la
+# Persona 3 con: !include_try /etc/dovecot/extra.d/*.conf
+# Nodo: {{ inventory_hostname }} -> replica con {{ dovecot_replica_peer_name }} ({{ dovecot_replica_peer }})
+
+# notify + replication: cada cambio en un buzon avisa al replicador.
+# Siempre con $mail_plugins para no borrar los plugins de otros roles.
+mail_plugins = $mail_plugins notify replication
+
+# Proceso que mantiene la cola de usuarios a replicar
+service replicator {
+  process_min_avail = 1
+  unix_listener replicator-doveadm {
+    mode = 0600
+    user = vmail
+  }
+}
+
+# Recoge las notificaciones de cambios y se las pasa al replicador
+service aggregator {
+  fifo_listener replication-notify-fifo {
+    user = vmail
+  }
+  unix_listener replication-notify {
+    user = vmail
+  }
+}
+
+# doveadm escucha por TCP para que el nodo par le envie los cambios
+service doveadm {
+  inet_listener {
+    port = {{ dovecot_doveadm_port }}
+  }
+}
+
+doveadm_port = {{ dovecot_doveadm_port }}
+doveadm_password = {{ dovecot_replica_password }}
+
+replication_max_conns = {{ dovecot_replication_max_conns }}
+replication_full_sync_interval = {{ dovecot_replication_full_sync_interval }}
+
+plugin {
+  mail_replica = tcp:{{ dovecot_replica_peer }}:{{ dovecot_doveadm_port }}
+}

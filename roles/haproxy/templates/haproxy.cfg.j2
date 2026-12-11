@@ -1,0 +1,46 @@
+# {{ ansible_managed }}
+# Rol haproxy (Persona 4) en {{ inventory_hostname }}.
+# Reparte IMAPS y POP3S entre los nodos de buzones. Modo TCP (no descifra).
+
+global
+    log /dev/log local0
+    log /dev/log local1 notice
+    chroot /var/lib/haproxy
+    stats socket /run/haproxy/admin.sock mode 660 level admin
+    maxconn 4096
+    user haproxy
+    group haproxy
+    daemon
+
+defaults
+    mode tcp
+    log global
+    option tcplog
+    option log-health-checks
+    timeout connect 5s
+    timeout client 30m
+    timeout server 30m
+    retries 2
+    option redispatch
+
+{% for svc in haproxy_services %}
+frontend {{ svc.name }}_in
+    bind *:{{ svc.port }}
+    default_backend {{ svc.name }}_nodos
+
+backend {{ svc.name }}_nodos
+    # Misma IP de cliente -> mismo nodo: reduce incoherencias mientras la replica
+    # (asincrona) se pone al dia.
+    balance source
+    default-server inter {{ haproxy_check_inter }} fall {{ haproxy_check_fall }} rise {{ haproxy_check_rise }}
+{% for h in groups['mail'] %}
+    server {{ h }} {{ hostvars[h].ansible_host }}:{{ svc.port }} check
+{% endfor %}
+
+{% endfor %}
+listen estadisticas
+    mode http
+    bind {{ haproxy_stats_bind }}
+    stats enable
+    stats uri /stats
+    stats refresh 5s

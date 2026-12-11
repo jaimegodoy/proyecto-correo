@@ -1,0 +1,6 @@
+---
+# Mismo nombre que el handler del rol dovecot (Persona 3)
+- name: Reiniciar dovecot
+  ansible.builtin.service:
+    name: dovecot
+    state: restarted
