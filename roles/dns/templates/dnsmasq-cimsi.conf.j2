@@ -14,6 +14,9 @@ domain={{ mail_domain }}
 local=/{{ mail_domain }}/
 expand-hosts
 
+{% for host in groups['mail'] %}
+address=/backend.{{ mail_domain }}/{{ hostvars[host]['ansible_host'] }}
+{% endfor %}
 # Registros A de los nodos
 {% for host in groups['all'] %}
 address=/{{ host }}.{{ mail_domain }}/{{ hostvars[host]['ansible_host'] }}
