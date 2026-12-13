@@ -1,0 +1,12 @@
+---
+# Persona 5 - Handlers de monitorizacion
+
+- name: Reiniciar Blackbox
+  ansible.builtin.service:
+    name: prometheus-blackbox-exporter
+    state: restarted
+
+- name: Reiniciar Prometheus
+  ansible.builtin.service:
+    name: prometheus
+    state: restarted

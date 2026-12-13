@@ -1,2 +1,12 @@
 ---
-# Variables de monitor. Persona 5 anadira las suyas.
+# Persona 5 - Variables de monitorizacion
+
+prometheus_port: 9090
+blackbox_port: 9115
+grafana_port: 3000
+
+node_exporter_port: 9100
+postfix_exporter_port: 9154
+
+prometheus_scrape_interval: 15s
+prometheus_evaluation_interval: 15s

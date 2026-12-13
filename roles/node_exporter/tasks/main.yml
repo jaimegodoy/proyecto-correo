@@ -1,0 +1,23 @@
+---
+# Persona 5 - Monitorizacion de recursos del sistema
+# Instalacion de Node Exporter en las cinco maquinas
+
+- name: Instalar Node Exporter
+  ansible.builtin.apt:
+    name: prometheus-node-exporter
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Habilitar y arrancar Node Exporter
+  ansible.builtin.service:
+    name: prometheus-node-exporter
+    state: started
+    enabled: true
+
+- name: Comprobar que Node Exporter escucha en el puerto 9100
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: 9100
+    state: started
+    timeout: 30

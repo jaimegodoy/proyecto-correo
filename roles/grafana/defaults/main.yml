@@ -1,0 +1,12 @@
+---
+# Persona 5 - Variables de Grafana
+
+grafana_admin_user: admin
+
+grafana_dashboard_id: 1860
+grafana_dashboard_revision: 37
+
+grafana_datasource_name: Prometheus
+grafana_datasource_uid: prometheus
+
+grafana_dashboard_dir: /var/lib/grafana/dashboards
